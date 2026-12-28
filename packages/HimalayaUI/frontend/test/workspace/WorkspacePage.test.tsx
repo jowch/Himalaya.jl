@@ -3327,6 +3327,8 @@ describe("WorkspacePage", () => {
     expect(add).toHaveTextContent(firstOrderAt(0.08));
     clickPlotAt(0.14);
     expect(add).toHaveTextContent(firstOrderAt(0.12));
+    fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
+    expect(add).toHaveTextContent(`Add Square ${((2 * Math.PI) / 0.12).toFixed(1)} Å`);
     expect(calls).toEqual([]);
   });
 

@@ -82,4 +82,12 @@ describe("SortMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
     expect(onSort).not.toHaveBeenCalled();
   });
+
+  it("closes on a second press of its own button", () => {
+    const { button, onSort } = open();
+    fireEvent.mouseDown(button);
+    fireEvent.click(button);
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(onSort).not.toHaveBeenCalled();
+  });
 });
