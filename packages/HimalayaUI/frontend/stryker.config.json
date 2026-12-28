@@ -1,0 +1,23 @@
+{
+  "testRunner": "vitest",
+  "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
+  "disableTypeChecks": false,
+  "tempDirName": "..",
+  "cleanTempDir": "always",
+  "allowEmpty": true,
+  "reporters": [
+    "json",
+    "progress-append-only"
+  ],
+  "jsonReporter": {
+    "fileName": "reports/mutation.json"
+  },
+  "mutator": {
+    "excludedMutations": [
+      "StringLiteral",
+      "OptionalChaining",
+      "ArrayDeclaration"
+    ]
+  }
+}
