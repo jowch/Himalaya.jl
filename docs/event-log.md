@@ -323,8 +323,8 @@ GET /api/events
   X-Accel-Buffering: no       ← required for nginx
 ```
 
-Architecture: Oxygen.jl 1.10.x `@stream` macro receives an `HTTP.Stream`
-directly. Each subscriber gets a per-task `Channel{String}` for pending
+Architecture: a handler registered with `@stream` (`routing.jl`) receives an
+`HTTP.Stream` directly. Each subscriber gets a per-task `Channel{String}` for pending
 frames plus a per-subscriber `Timer` that pushes an `event: heartbeat` frame every
 15 s. The handler loop is just `for frame in pending` — race-free, no
 busy-poll.
