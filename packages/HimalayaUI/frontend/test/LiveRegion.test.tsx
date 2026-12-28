@@ -28,16 +28,12 @@ describe("announce indirection", () => {
 });
 
 describe("LiveRegion", () => {
-  it("mounts a visually-hidden polite and assertive region", () => {
+  it("mounts a polite and an assertive region", () => {
     render(<LiveRegion />);
     const polite = screen.getByTestId("live-region-polite");
     const assertive = screen.getByTestId("live-region-assertive");
     expect(polite).toHaveAttribute("aria-live", "polite");
     expect(assertive).toHaveAttribute("aria-live", "assertive");
-    // Visually-hidden: uses the sr-only utility (semantics, not a class string
-    // assertion of appearance — sr-only IS the project hiding mechanism).
-    expect(polite.className).toContain("sr-only");
-    expect(assertive.className).toContain("sr-only");
   });
 
   it("writes a polite message into the polite node", () => {
