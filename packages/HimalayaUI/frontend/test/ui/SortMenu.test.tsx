@@ -38,4 +38,48 @@ describe("SortMenu", () => {
     expect(onSort).not.toHaveBeenCalled();
     expect(button).toHaveFocus();
   });
+
+  it("jumps to the last choice with End and the first with Home, without scrolling the page", () => {
+    const choices = [
+      { sort: "first", name: "First", hint: "" },
+      { sort: "second", name: "Second", hint: "" },
+      { sort: "third", name: "Third", hint: "" },
+      { sort: "fourth", name: "Fourth", hint: "" },
+      { sort: "fifth", name: "Fifth", hint: "" },
+    ];
+    render(<SortMenu what="samples" current="third" choices={choices} onSort={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sort samples by Third" }));
+    const menu = screen.getByRole("menu");
+    expect(fireEvent.keyDown(menu, { key: "End" })).toBe(false);
+    expect(screen.getByRole("menuitemradio", { name: "Fifth" })).toHaveFocus();
+    expect(fireEvent.keyDown(menu, { key: "Home" })).toBe(false);
+    expect(screen.getByRole("menuitemradio", { name: "First" })).toHaveFocus();
+  });
+
+  it("closes on Tab without changing the order, gives focus back and keeps Tab from the page", () => {
+    const pageKeys = vi.fn();
+    const onSort = vi.fn();
+    render(
+      <div onKeyDown={pageKeys}>
+        <SortMenu what="samples" current="measured" choices={SAMPLE_SORTS} onSort={onSort} />
+      </div>,
+    );
+    const button = screen.getByRole("button", { name: "Sort samples by Measured" });
+    fireEvent.click(button);
+    const movedOn = fireEvent.keyDown(screen.getByRole("menu"), { key: "Tab" });
+    expect(movedOn).toBe(false);
+    expect(pageKeys).not.toHaveBeenCalled();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(onSort).not.toHaveBeenCalled();
+    expect(button).toHaveFocus();
+  });
+
+  it("closes on a press outside without changing the order, and stays open on a press inside", () => {
+    const { onSort } = open();
+    fireEvent.mouseDown(screen.getByRole("menuitemradio", { name: /^Name/ }));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(onSort).not.toHaveBeenCalled();
+  });
 });

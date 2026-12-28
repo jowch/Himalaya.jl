@@ -9,6 +9,11 @@ describe("difference axis", () => {
     expect(noiseScale(q, d, [0.02, 0.22])).toBeCloseTo(2 * 1.4826, 3);
   });
 
+  it("measures the noise only up to the end of the q range in view", () => {
+    const d = q.map((x, i) => (x > 0.12 ? [-500, 500][i % 2]! : [-2, 0, 2][i % 3]!));
+    expect(noiseScale(q, d, [0.02, 0.12])).toBeCloseTo(2 * 1.4826, 3);
+  });
+
   it("never returns a zero band", () => {
     expect(noiseScale(q, q.map(() => 0), [0.02, 0.22])).toBeGreaterThan(0);
   });
@@ -45,6 +50,15 @@ describe("difference axis", () => {
     const ax = differenceAxis("linear", q, d, [0.05, 0.22]);
     expect(ax.domain[0]).toBeGreaterThan(-200);
     expect(ax.domain[1]).toBeGreaterThanOrEqual(1000);
+  });
+
+  it("leaves out what lies above the q range in view, on a linear and a pseudolog axis", () => {
+    const d = q.map((x) => (x > 0.19 ? 1e5 : x > 0.1 && x < 0.102 ? 1000 : Math.sin(x * 900)));
+    for (const view of ["linear", "log"] as const) {
+      const ax = differenceAxis(view, q, d, [0.02, 0.18]);
+      expect(ax.domain[1]).toBeGreaterThanOrEqual(ax.to(1000));
+      expect(ax.domain[1]).toBeLessThan(ax.to(1e4));
+    }
   });
 
   it("labels pseudolog ticks with real intensities, zero and powers of ten on both sides", () => {

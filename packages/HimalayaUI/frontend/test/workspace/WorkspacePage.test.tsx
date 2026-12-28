@@ -3314,6 +3314,22 @@ describe("WorkspacePage", () => {
     expect(calls).toEqual([]);
   });
 
+  it("clicking an excluded peak, or the plot beside one, puts the custom index on the nearest kept peak", () => {
+    state.trace = makeTrace(1);
+    state.peaks = [peak(1, 0.08, "auto"), peak(2, 0.12, "auto"), peak(3, 0.15, "auto", true), peak(4, 0.17, "auto"), peak(5, 0.22, "auto")];
+    renderAt("/experiments/1/workspace/10");
+    fireEvent.keyDown(window, { key: "i" });
+    const add = within(screen.getByTestId("workspace-custom-index")).getByRole("button", { name: /^Add/ });
+    const firstOrderAt = (q: number): string => `Add Pn3m ${((2 * Math.PI * Math.SQRT2) / q).toFixed(1)} Å`;
+    clickPlotAt(0.15);
+    expect(add).toHaveTextContent(firstOrderAt(0.17));
+    clickPlotAt(0.08);
+    expect(add).toHaveTextContent(firstOrderAt(0.08));
+    clickPlotAt(0.14);
+    expect(add).toHaveTextContent(firstOrderAt(0.12));
+    expect(calls).toEqual([]);
+  });
+
   it("changing the custom index's symmetry keeps the first order on the peak a click snapped to, until the lattice is moved by hand", () => {
     state.trace = makeTrace(1);
     state.peaks = [peak(7, 0.1, "auto"), peak(7, 0.15, "manual")];
