@@ -64,42 +64,14 @@ describe("SampleList filter keys", () => {
   });
 });
 
-describe("SampleList weights", () => {
-  it("sets only the current sample's name in semibold, so the cursor row stands out", () => {
-    Element.prototype.scrollIntoView = vi.fn();
-    render(
-      <SampleList samples={[sample(1, "JC001"), sample(2, "JC002")]} currentId={2} filter="" onFilter={() => {}} onPick={() => {}} />,
-    );
-    expect(screen.getByRole("button", { name: /JC002/ }).className).toMatch(/\bfont-semibold\b/);
-    expect(screen.getByRole("button", { name: /JC001/ }).className).not.toMatch(/\bfont-semibold\b/);
-  });
-});
-
-describe("SampleList selection", () => {
-  it("tints the current row flat, like an Assignment choice, with no accent bar", () => {
-    Element.prototype.scrollIntoView = vi.fn();
-    render(
-      <SampleList samples={[sample(1, "JC001"), sample(2, "JC002")]} currentId={2} filter="" onFilter={() => {}} onPick={() => {}} />,
-    );
-    const cur = screen.getByRole("button", { name: /JC002/ }).className;
-    const other = screen.getByRole("button", { name: /JC001/ }).className;
-    expect(cur).toMatch(/\bbg-row-selected\b/);
-    expect(cur).not.toMatch(/shadow-|border-l|ring-/);
-    expect(other).not.toMatch(/\bbg-row-selected\b/);
-    expect(cur.replace(/\b(font-semibold|bg-row-selected|hover:\S+)\b/g, "").split(/\s+/).sort()).toEqual(
-      other.replace(/\b(font-semibold|bg-row-selected|hover:\S+)\b/g, "").split(/\s+/).sort(),
-    );
-  });
-});
-
 describe("SampleList comparisons", () => {
   it("marks compared rows", () => {
     Element.prototype.scrollIntoView = vi.fn();
     render(
       <SampleList samples={[sample(1, "JC001"), sample(2, "JC002")]} currentId={1} filter="" onFilter={() => {}} onPick={() => {}} compareColors={new Map([[1, "blue"], [2, "red"]])} hiddenCompares={new Set([2])} />,
     );
-    expect(screen.getByRole("img", { name: "Compared, hidden" }).getAttribute("class")).toMatch(/opacity-45/);
-    expect(screen.getByRole("img", { name: "Compared" }).getAttribute("class")).not.toMatch(/opacity-45/);
+    expect(screen.getByRole("img", { name: "Compared, hidden" })).toHaveAttribute("opacity", "0.45");
+    expect(screen.getByRole("img", { name: "Compared" })).not.toHaveAttribute("opacity");
     expect(screen.getByRole("button", { name: /JC002/ })).toHaveAttribute("data-compared");
   });
 
@@ -134,7 +106,7 @@ describe("SampleList setup headers", () => {
     const headers = screen.getAllByTestId("setup-header");
     expect(headers.map((h) => h.querySelector("[data-setup-name]")?.textContent)).toEqual(["Long pipe", "setup2"]);
     expect(headers.map((h) => h.querySelector("[data-setup-count] [aria-hidden]")?.textContent)).toEqual(["2", "1"]);
-    expect(headers.map((h) => h.querySelector("[data-setup-count] .sr-only")?.textContent)).toEqual(["2 samples", "1 sample"]);
+    expect(headers.map((h) => h.querySelector("[data-setup-count] > :not([aria-hidden])")?.textContent)).toEqual(["2 samples", "1 sample"]);
     const items = screen.getByTestId("workspace-samples").querySelectorAll(":scope > li");
     expect([...items].map((li) => li.querySelector("[data-setup-name]")?.textContent ?? li.textContent?.trim().slice(0, 2))).toEqual(["Long pipe", "A○", "B○", "setup2", "C○"]);
   });

@@ -69,14 +69,14 @@ The Print's recurring patterns live as **closed-look** primitives in `ui/` (Butt
 
 A count that falls must be locked in with `npm run lint:ratchet -- --update` (commit the baseline). `--update` refuses any per-file increase, so allowance can't move between files: a new file or a split starts at zero. The one exception is a pure rename, where a new file has exactly the count of a baseline file that no longer exists.
 
-`npm run lint` runs ESLint (`react-hooks/rules-of-hooks`, `react-hooks/exhaustive-deps`, `no-console`) on all of `src/`, stories included, plus `copy/ui-copy` outside stories (see "UI copy").
+`npm run lint` runs ESLint (`react-hooks/rules-of-hooks`, `react-hooks/exhaustive-deps`, `no-console`) on all of `src/`, stories included, plus `copy/ui-copy` outside stories (see "UI copy"). On `test/` and `e2e/` it runs only `tests/no-class-reads` (see `test/AGENTS.md`).
 
 This is **mechanically enforced** (2026-05-29 extraction). `scripts/check-design.mjs` runs as a pure-absolute `lint:design` step prepended to `npm run build` (plus a warn-only PostToolUse hook), and **fails the build** on any inline appearance utility *outside* `ui/**`, `plot/**` and `detector/**`:
 
 - arbitrary type size `text-[…]` → use a named scale role (`text-xs/sm/base/lg/xl/headline-lg/display`)
 - arbitrary radius `rounded-[…]` → `rounded-sm` / `rounded-md` (both 5px) / `rounded-full`
 - raw colour literal (`oklch(` / `rgba(` / quoted `#hex`) → a `--color-*` token utility
-- side-stripe `border-l/r` > 1px → a full border + a leading icon/word instead
+- side-stripe `border-l/r` > 1px → a full border + a leading icon/word instead (banned in `ui/` too)
 
 Only the colour-AUTHORING files are exempt (rules #3/#5 share an allowlist: `phases.ts`, `main.tsx`, plus the excluded `{ui,plot,detector}/` prefixes).
 
@@ -115,7 +115,7 @@ Every reconciliation contract has six layers (route emit → SSE payload → `ap
 ## Anti-patterns
 
 - Mint `client_op_id` inside `mutationFn`, not at hook creation time.
-- Don't assert on Tailwind class strings in tests — use `data-testid` / `data-*` attributes.
+- Don't read CSS classes in tests: `npm run lint` fails on it. See "`data-testid` / `data-*` over class strings" in `test/AGENTS.md`.
 - Don't inline appearance utilities (`text-[…]`, `rounded-[…]`, raw colours, side-stripes) in a consumer — `lint:design` fails the build. Put appearance in a `ui/` primitive; `className` is placement-only (see "Design system").
 
 ## Dependency pins

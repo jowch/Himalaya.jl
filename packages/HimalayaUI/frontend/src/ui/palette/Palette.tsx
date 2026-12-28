@@ -202,7 +202,7 @@ export function Palette({ groups, pages, onClose, onType, start }: Props): JSX.E
                         <span className={"truncate " + (item.value ? "" : "text-ink-faint")}>{item.value || "None"}</span>
                       </>
                     ) : (
-                      <span className={"flex min-w-0 items-center gap-2 " + (item.danger ? "text-error" : "")}>
+                      <span data-danger={item.danger || undefined} className={"flex min-w-0 items-center gap-2 " + (item.danger ? "text-error" : "")}>
                         {multi && (
                           <span
                             data-tick

@@ -17,7 +17,6 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   leading?: ReactNode;
   trailing?: ReactNode;
   invalid?: boolean;
-  mono?: boolean;
   testId?: string;
   inputRef?: Ref<HTMLInputElement>;
 }
@@ -32,7 +31,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   leading,
   trailing,
   invalid = false,
-  mono = false,
   variant = "field",
   testId,
   inputRef,
@@ -67,7 +65,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
           isTitle
             ? cx(inputSize === "sm" ? "text-headline" : "text-display", "text-ink")
             : "text-base text-ink",
-          mono && "font-mono",
         )}
         {...rest}
       />

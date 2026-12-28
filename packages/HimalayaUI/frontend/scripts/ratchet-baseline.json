@@ -49,7 +49,7 @@
     "packages/HimalayaUI/frontend/test/Checkbox.test.tsx": 4,
     "packages/HimalayaUI/frontend/test/ExperimentsHomePage.test.tsx": 3,
     "packages/HimalayaUI/frontend/test/InfrastructureBanner.test.tsx": 2,
-    "packages/HimalayaUI/frontend/test/LiveRegion.test.tsx": 8,
+    "packages/HimalayaUI/frontend/test/LiveRegion.test.tsx": 6,
     "packages/HimalayaUI/frontend/test/PageFrame.ingestion.test.tsx": 1,
     "packages/HimalayaUI/frontend/test/Toast.test.tsx": 8,
     "packages/HimalayaUI/frontend/test/TopNav.test.tsx": 1,

@@ -113,15 +113,6 @@ describe("InfrastructureBanner", () => {
     expect(banner).toHaveTextContent("Connection lost. Retrying… 1 change will save when it’s back.");
   });
 
-  it("uses a full hairline border, not a left-edge severity stripe (showing)", () => {
-    addMutation(qc, { status: "pending", submittedAt: Date.now() - 1000 });
-    render(<InfrastructureBanner />, { wrapper: withQC(qc) });
-    const banner = screen.getByTestId("infrastructure-banner");
-    expect(banner.className).toContain("border-hair");
-    expect(banner.className).not.toContain("border-l-4");
-    expect(banner.className).not.toContain("border-warning");
-  });
-
   it("labels the showing state with a Saving severity word + icon", () => {
     addMutation(qc, { status: "pending", submittedAt: Date.now() - 1000 });
     render(<InfrastructureBanner />, { wrapper: withQC(qc) });

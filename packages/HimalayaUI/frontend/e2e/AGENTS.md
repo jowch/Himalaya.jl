@@ -17,7 +17,7 @@ export default { ...base, use: { ...base.use, launchOptions: { executablePath: "
 
 ## Selectors
 
-Use stable `data-*` attributes, `data-testid`, or `role`. **Never assert on Tailwind class strings** — they change when styling evolves. Stable testid families: `data-index-id`, `data-active`, `data-sample-id` (cold-assign panel rows only).
+Use stable `data-*` attributes, `data-testid`, or `role`. **Never read a CSS class** (`npm run lint` fails on it): classes change when styling evolves. To check a look, read the computed style with `toHaveCSS`, as `look.spec.ts` does. Stable testid families: `data-index-id`, `data-active`, `data-sample-id` (cold-assign panel rows only).
 
 Single test by name:
 

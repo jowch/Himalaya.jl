@@ -769,7 +769,6 @@ describe("WorkspacePage", () => {
       expect(screen.queryByTestId("sample-list-handle")).toBeNull();
       fireEvent.keyDown(window, { key: "[" });
       expect(screen.getByRole("button", { name: "Show the sample list" })).toBeInTheDocument();
-      expect(nav.className).toContain("-translate-x-full");
       fireEvent.keyDown(window, { key: "ArrowDown" });
       expect(screen.getByTestId("where").textContent).toBe("/experiments/1/workspace/11");
       view.unmount();
@@ -3468,7 +3467,7 @@ describe("WorkspacePage", () => {
     fireEvent.keyDown(window, { key: "i" });
     fireEvent.keyDown(window, { key: " " });
     const big = screen.getByTestId("workspace-detector-big");
-    expect(big.querySelector("img:not(.invisible)")).not.toBeNull();
+    expect(big.querySelector("img:not([aria-hidden])")).not.toBeNull();
     expect(big.querySelectorAll('[data-testid="detector-rings"] [data-role="det-ring"]').length).toBeGreaterThan(0);
   });
 

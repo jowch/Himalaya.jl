@@ -89,6 +89,7 @@ const RULES = [
   {
     // #4 side-stripe: border-l-4 / border-r-4 / border-{l,r}-[…] / border-{l,r}-2..9
     id: "no-side-stripe",
+    everywhere: true,
     test: (line) => {
       const m = /\bborder-(?:l|r)-(?:4|[2-9]|\[)/.exec(line);
       return m ? line.slice(m.index, m.index + 16) : null;

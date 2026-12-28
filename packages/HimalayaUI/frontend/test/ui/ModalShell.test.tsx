@@ -117,15 +117,6 @@ describe("ModalShell", () => {
     document.body.removeChild(trigger);
   });
 
-  it("appends placement className to the frame", () => {
-    render(
-      <ModalShell open onClose={() => {}} aria-label="X" testId="m" className="max-h-[80vh]">
-        <button>hi</button>
-      </ModalShell>,
-    );
-    expect(screen.getByRole("dialog").className).toContain("max-h-[80vh]");
-  });
-
   it("drawer variant: data-variant=drawer on the frame, scrim still present + dismissable", () => {
     const onClose = vi.fn();
     render(

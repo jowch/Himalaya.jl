@@ -12,7 +12,7 @@
     "lint:design": "node scripts/check-design.mjs",
     "lint:ratchet": "node scripts/check-ratchets.mjs",
     "lint:contracts": "node scripts/check-contracts.mjs",
-    "lint": "eslint src",
+    "lint": "eslint src test e2e",
     "typecheck:test": "tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.e2e.json",
     "preview": "vite preview",
     "test": "vitest run",
