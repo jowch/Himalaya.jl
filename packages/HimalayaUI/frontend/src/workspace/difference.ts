@@ -35,7 +35,7 @@ export function noiseScale(q: readonly number[], d: readonly number[], domain: [
 function extentInView(q: readonly number[], d: readonly number[], shownX: [number, number]): [number, number] {
   const lowX = Math.min(...shownX);
   const highX = Math.max(...shownX);
-  const inView = d.filter((v, i) => Number.isFinite(v) && q[i]! >= lowX && q[i]! <= highX);
+  const inView = d.filter((v, i) => q[i]! >= lowX && q[i]! <= highX && Number.isFinite(v));
   return inView.length === 0 ? [0, 0] : [Math.min(...inView), Math.max(...inView)];
 }
 
