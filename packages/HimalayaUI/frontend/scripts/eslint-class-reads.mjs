@@ -1,6 +1,6 @@
 const CLASS_MEMBERS = new Set(["className", "classList", "toHaveClass", "toContainClass", "getElementsByClassName"]);
 const ATTRIBUTE_CALLS = new Set(["getAttribute", "hasAttribute", "toHaveAttribute"]);
-const SELECTOR_CALLS = new Set(["querySelector", "querySelectorAll", "closest", "matches", "locator", "waitForSelector"]);
+const SELECTOR_CALLS = new Set(["querySelector", "querySelectorAll", "closest", "matches", "locator", "waitForSelector", "$", "$$", "click"]);
 
 function textOf(node) {
   if (node?.type === "Literal" && typeof node.value === "string") return node.value;
@@ -9,6 +9,7 @@ function textOf(node) {
 }
 
 function selectsByClass(selector) {
+  if (/^\s*(text|xpath)=/.test(selector)) return false;
   const unquoted = selector.replace(/"[^"]*"|'[^']*'/g, "x");
   return /\[\s*class\s*[\]~|^$*=]/.test(unquoted) || /\.-?[_a-zA-Z]/.test(unquoted.replace(/\[[^\]]*\]/g, ""));
 }

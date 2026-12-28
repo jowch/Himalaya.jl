@@ -76,7 +76,7 @@ This is **mechanically enforced** (2026-05-29 extraction). `scripts/check-design
 - arbitrary type size `text-[…]` → use a named scale role (`text-xs/sm/base/lg/xl/headline-lg/display`)
 - arbitrary radius `rounded-[…]` → `rounded-sm` / `rounded-md` (both 5px) / `rounded-full`
 - raw colour literal (`oklch(` / `rgba(` / quoted `#hex`) → a `--color-*` token utility
-- side-stripe `border-l/r` > 1px → a full border + a leading icon/word instead (banned in `ui/` too)
+- side-stripe `border-l/r` > 1px → a full border + a leading icon/word instead (banned everywhere, `ui/`, `plot/` and `detector/` included)
 
 Only the colour-AUTHORING files are exempt (rules #3/#5 share an allowlist: `phases.ts`, `main.tsx`, plus the excluded `{ui,plot,detector}/` prefixes).
 

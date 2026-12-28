@@ -1,20 +1,22 @@
-import { test, expect, type Locator } from "./fixtures";
+import { test, expect, type Locator, type Page } from "./fixtures";
 
 const SAMPLES = ["JC001", "JC002", "JC003"].map((name, i) => ({ id: 40 + i, experiment_id: 17, display_name: name, name, notes: null, q_units: "A-1" }));
 const q = Array.from({ length: 200 }, (_, i) => 0.02 + i * 0.0015);
 const trace = { q, I: q.map((x) => 1 / (x * x)), sigma: q.map(() => 1) };
-const peak = (id: number, at: number, source: "auto" | "manual") => ({ id, exposure_id: 400, q: at, intensity: 50, prominence: null, sharpness: null, source, excluded: false });
+const peak = (id: number, at: number, source: "auto" | "manual", excluded = false) => ({ id, exposure_id: 400, q: at, intensity: 50, prominence: null, sharpness: null, source, excluded });
 const CANDIDATES = [["Pn3m", 100], ["Im3m", 127.9], ["Lamellar", 60], ["Hexagonal", 75]].map(([phase, lattice_d], i) => ({
   id: i + 1, exposure_id: 400, phase, basis: 0.1, score: 0.9 - i / 10, r_squared: 0.99, lattice_d,
   status: "candidate", kind: "auto", inputs_hash: null,
   peaks: [0, 1].map((n) => ({ peak_id: 10 * i + n, ratio_position: n + 1, residual: 0, q_observed: 0.05 + 0.02 * i + 0.01 * n })),
   predicted_q: [0.05 + 0.02 * i, 0.06 + 0.02 * i],
 }));
+CANDIDATES[3]!.peaks = [{ peak_id: 2, ratio_position: 1, residual: 0, q_observed: 0.2 }];
 const TICKED = [1, 3];
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
 test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     localStorage.clear();
     localStorage.setItem("himalaya-ui:state", JSON.stringify({ state: { username: "alice", tutorialSeen: true }, version: 6 }));
@@ -42,14 +44,27 @@ test.beforeEach(async ({ page }) => {
     }]));
   });
   await page.route(/\/api\/exposures\/\d+\/trace/, (r) => r.fulfill(json(trace)));
-  await page.route(/\/api\/exposures\/\d+\/peaks/, (r) => r.fulfill(json([peak(1, 0.1, "auto"), peak(2, 0.2, "manual")])));
+  await page.route(/\/api\/exposures\/\d+\/peaks/, (r) => r.fulfill(json([peak(1, 0.1, "auto"), peak(2, 0.2, "manual"), peak(3, 0.25, "manual", true)])));
   await page.route(/\/api\/exposures\/\d+\/indices/, (r) => r.fulfill(json(CANDIDATES)));
   await page.route(/\/api\/exposures\/\d+\/assignment/, (r) => r.fulfill(json({ exposure_id: 400, state: "indexed", members: TICKED })));
   await page.route("**/api/events", (r) => r.fulfill({ status: 200, contentType: "text/event-stream", body: "" }));
 });
 
-const style = (el: Locator, ...names: string[]): Promise<string[]> =>
-  el.evaluate((n, wanted) => wanted.map((name) => getComputedStyle(n).getPropertyValue(name)), names);
+const settledStyle = (el: Locator, ...names: string[]): Promise<string[]> =>
+  el.evaluate(async (n, wanted) => {
+    await Promise.allSettled(n.getAnimations().map((a) => a.finished));
+    return wanted.map((name) => getComputedStyle(n).getPropertyValue(name));
+  }, names);
+
+const token = (page: Page, name: string): Promise<string> =>
+  page.evaluate((n) => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.transition = "none";
+    probe.style.color = `var(--color-${n})`;
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, name);
 
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
@@ -64,7 +79,7 @@ test("the current sample row is semibold on one flat tint, and otherwise styled 
   await expect(current).not.toHaveCSS("background-color", TRANSPARENT);
   await expect(other).toHaveCSS("background-color", TRANSPARENT);
   const shape = ["box-shadow", "border-left-width", "border-left-color", "outline-style", "padding-left", "color"];
-  expect(await style(current, ...shape)).toEqual(await style(other, ...shape));
+  expect(await settledStyle(current, ...shape)).toEqual(await settledStyle(other, ...shape));
   await expect(current).toHaveCSS("box-shadow", "none");
   await expect(current).toHaveCSS("border-left-width", "0px");
 });
@@ -78,20 +93,28 @@ test("a ticked choice fills its keycap, a partly ticked group outlines its own, 
   await expect(ticked).toHaveAttribute("aria-pressed", "true");
   await expect(group).toHaveAttribute("aria-pressed", "mixed");
   await expect(unticked).toHaveAttribute("aria-pressed", "false");
-  await page.mouse.move(0, 0);
 
-  const row = ["background-color", "border-left-color", "box-shadow"];
-  for (const el of [ticked, group, unticked]) expect(await style(el, ...row)).toEqual([TRANSPARENT, TRANSPARENT, "none"]);
+  const restingRow = [TRANSPARENT, TRANSPARENT, "none"];
+  const rowLook = (el: Locator) => settledStyle(el, "background-color", "border-left-color", "box-shadow");
+  const hovered: string[][] = [];
+  for (const el of [ticked, group, unticked]) {
+    await page.mouse.move(0, 0);
+    await expect.poll(() => rowLook(el)).toEqual(restingRow);
+    await el.hover();
+    await expect(el).not.toHaveCSS("background-color", TRANSPARENT);
+    hovered.push(await rowLook(el));
+  }
+  expect(hovered[0], "a ticked row hovers like an unticked one").toEqual(hovered[2]);
+  expect(hovered[1], "a partly ticked row hovers like an unticked one").toEqual(hovered[2]);
 
-  const keycap = (el: Locator) => style(el.locator("kbd"), "background-color", "border-left-color", "color");
-  const [fill, fillEdge, onFill] = await keycap(ticked);
-  const [mixedFill, mixedEdge] = await keycap(group);
-  const [restFill, restEdge, restInk] = await keycap(unticked);
-  expect(fill).toBe(fillEdge);
-  expect(fill).not.toBe(restFill);
-  expect(onFill).not.toBe(restInk);
-  expect(mixedFill).toBe(restFill);
-  expect(mixedEdge).not.toBe(restEdge);
+  const [accent, accentFill, onAccent, plate] = await Promise.all(["accent", "accent-fill", "on-accent", "plate"].map((name) => token(page, name)));
+  const keycap = (el: Locator) => el.locator("kbd");
+  await expect(keycap(ticked)).toHaveCSS("background-color", accentFill!);
+  await expect(keycap(ticked)).toHaveCSS("color", onAccent!);
+  await expect(keycap(group)).toHaveCSS("background-color", plate!);
+  await expect(keycap(group)).toHaveCSS("border-left-color", accent!);
+  await expect(keycap(unticked)).toHaveCSS("background-color", plate!);
+  await expect(keycap(unticked)).not.toHaveCSS("border-left-color", accent!);
 });
 
 test("the plot's cursor is a crosshair exactly while the crosshair is drawn, and a pointer on peak markers", async ({ page }) => {
@@ -105,17 +128,31 @@ test("the plot's cursor is a crosshair exactly while the crosshair is drawn, and
   await plot.hover();
   await expect(crosshair).toHaveCount(1);
   await expect(plot).toHaveCSS("cursor", "crosshair");
+  const box = (await plot.boundingBox())!;
+  await page.mouse.move(box.x + 2, box.y + box.height / 2);
+  await expect(crosshair, "in the plot's left margin").toHaveCount(0);
+  await expect(plot).not.toHaveCSS("cursor", "crosshair");
+  await plot.hover();
+  await expect(plot).toHaveCSS("cursor", "crosshair");
   await page.mouse.move(0, 0);
   await expect(crosshair).toHaveCount(0);
   await expect(plot).not.toHaveCSS("cursor", "crosshair");
 });
 
-test("on a dark plot a manual marker is outlined, so it reads as large as an auto marker", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
+test("a plain manual marker grows an outline only on a dark plot, while an excluded or claimed one always has one", async ({ page }) => {
   await page.goto("/experiments/17/workspace/40");
-  const manual = page.locator('[data-peak-key="manual:2"]');
-  await expect(manual).toHaveCSS("stroke-width", "1px");
-  await expect(manual).not.toHaveCSS("stroke", "none");
+  const plain = page.locator('[data-peak-key="manual:2"]');
+  const excluded = page.locator('[data-peak-key="manual:3"]');
+  await expect(plain).toHaveCSS("stroke-width", "0px");
+  await expect(excluded).toHaveCSS("stroke-width", "1px");
+  await page.getByTestId("workspace-candidates").getByRole("button", { name: /Hexagonal/ }).hover();
+  await expect(plain).toHaveCSS("stroke-width", "1px");
+  await page.mouse.move(0, 0);
+  await expect(plain).toHaveCSS("stroke-width", "0px");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(plain).toHaveCSS("stroke-width", "1px");
+  await expect(plain).toHaveCSS("stroke", await token(page, "accent"));
   await expect(page.locator('[data-peak-key="auto:1"]')).toHaveCSS("stroke", "none");
 });
 

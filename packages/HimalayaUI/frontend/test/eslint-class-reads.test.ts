@@ -25,6 +25,8 @@ describe("no-class-reads lint rule", () => {
     'row.querySelector("[data-a] .sr-only");',
     'row.closest("[class*=border]");',
     'page.locator(".truncate");',
+    'page.$(".truncate");',
+    'page.click(".truncate");',
     'page.locator(`[data-id="${id}"] .truncate`);',
   ])("flags %s", async (code) => {
     expect(await flagged(code)).toBe(1);
@@ -37,6 +39,7 @@ describe("no-class-reads lint rule", () => {
     'row.querySelector(\'[data-file="a.tif"] > span\');',
     'page.locator(`[data-file="${name}.tif"]`);',
     'await expect(page.getByRole("row")).toHaveCSS("cursor", "crosshair");',
+    'page.locator("text=frame.tif");',
   ])("allows %s", async (code) => {
     expect(await flagged(code)).toBe(0);
   });
