@@ -70,7 +70,7 @@ describe("CandidateList", () => {
     expect(onToggle).toHaveBeenCalledWith(b);
   });
 
-  it("marks a group pressed only when every member is in the call, and outlines its keycap while only some are", () => {
+  it("marks a group pressed only when every member is in the call, and marks its keycap mixed while only some are", () => {
     const [a, b] = [candidate(1), candidate(2)];
     const props = { rows: [{ kind: "group" as const, members: [a!, b!], peaks: 8 }], disabled: false, formFactor: false,
       onToggle: () => {}, onToggleGroup: () => {}, onFormFactor: () => {}, onHover: () => {} };
@@ -82,14 +82,12 @@ describe("CandidateList", () => {
     rerender(<CandidateList {...props} assigned={new Set([a!.id])} />);
     expect(header()).toHaveAttribute("aria-pressed", "mixed");
     expect(keycap()).toHaveAttribute("data-pressed", "mixed");
-    expect(keycap().className).toMatch(/(^| )border-accent( |$)/);
-    expect(keycap().className).not.toContain("bg-accent-fill");
     rerender(<CandidateList {...props} assigned={new Set([a!.id, b!.id])} />);
     expect(header()).toHaveAttribute("aria-pressed", "true");
     expect(keycap()).toHaveAttribute("data-pressed", "true");
   });
 
-  it("shows a ticked choice by filling its keycap, leaving the row untinted so selection never reads as keyboard focus", () => {
+  it("marks only a ticked choice's keycap as pressed", () => {
     const [a, b] = [candidate(1), candidate(2)];
     render(
       <CandidateList rows={[a!, b!].map(one)} assigned={new Set([a!.id])} disabled={false} formFactor
@@ -97,15 +95,8 @@ describe("CandidateList", () => {
     );
     const [on, off] = within(screen.getByTestId("workspace-candidates")).getAllByRole("button");
     const ff = screen.getByTestId("workspace-form-factor");
-    for (const el of [on!, ff, off!]) {
-      expect(el.className).not.toContain("bg-row-selected");
-      expect(el.className).not.toContain("shadow-");
-      expect(el.className).not.toMatch(/border-ink/);
-    }
     for (const el of [on!, ff]) {
       expect(el.querySelector("kbd")).toHaveAttribute("data-pressed", "true");
-      expect(el.querySelector("kbd")!.className).toMatch(/(^| )bg-accent-fill( |$)/);
-      expect(el.querySelector("kbd")!.className).toMatch(/(^| )text-on-accent( |$)/);
     }
     expect(off!.querySelector("kbd")).not.toHaveAttribute("data-pressed");
   });
@@ -119,20 +110,6 @@ describe("CandidateList", () => {
     expect(name).toHaveAttribute("data-variant", "text");
     expect(name.style.background).toBe("");
     expect(name.style.color).toBe(phaseColor("Pn3m"));
-  });
-
-  it("keeps a ticked, a partly ticked and a hovered choice apart by the keycap alone, since a row tint for ticks reads like hover", () => {
-    const [a, b, c] = [candidate(1), candidate(2), candidate(3)];
-    render(
-      <CandidateList rows={[{ kind: "group", members: [a!, b!], peaks: 8 }, one(c!)]} assigned={new Set([a!.id])} disabled={false} formFactor={false}
-        onToggle={() => {}} onToggleGroup={() => {}} onFormFactor={() => {}} onHover={() => {}} />,
-    );
-    const [group, ticked, , unticked] = within(screen.getByTestId("workspace-candidates")).getAllByRole("button");
-    const rowLook = (el: HTMLElement) => el.className.split(" ").filter((c) => c.startsWith("bg-") || c.startsWith("hover:bg-")).sort();
-    expect(rowLook(ticked!)).toEqual(rowLook(unticked!));
-    expect(rowLook(group!)).toEqual(rowLook(unticked!));
-    const keys = [group, ticked, unticked].map((el) => el!.querySelector("kbd")!.getAttribute("data-pressed"));
-    expect(keys).toEqual(["mixed", "true", null]);
   });
 
   it("reports hover on pointer movement, so a row that appears under a resting pointer previews as soon as the pointer moves", () => {

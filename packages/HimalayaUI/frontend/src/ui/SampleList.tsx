@@ -200,7 +200,7 @@ export function SampleList({ samples, setupHeaders, currentId, filter, onFilter,
                     </Tooltip>
                   )}
                   {compareColor !== undefined && (
-                    <svg width={14} height={4} role="img" aria-label={hiddenCompares?.has(s.id) ? "Compared, hidden" : "Compared"} style={{ color: compareColor }} className={"shrink-0" + (hiddenCompares?.has(s.id) ? " opacity-45" : "")}>
+                    <svg width={14} height={4} role="img" aria-label={hiddenCompares?.has(s.id) ? "Compared, hidden" : "Compared"} style={{ color: compareColor }} className="shrink-0" opacity={hiddenCompares?.has(s.id) ? 0.45 : undefined}>
                       <line x1={0} x2={14} y1={2} y2={2} stroke="currentColor" strokeWidth={2} strokeDasharray={COMPARE_DASH} />
                     </svg>
                   )}

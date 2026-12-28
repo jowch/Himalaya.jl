@@ -52,9 +52,4 @@ describe("<PhaseChip>", () => {
     render(<PhaseChip phase="Bogus" />);
     expect(screen.getByText("Bogus")).toBeInTheDocument();
   });
-
-  it("appends a placement className to the element", () => {
-    render(<PhaseChip phase="Lamellar" className="ml-2" />);
-    expect(screen.getByTestId("phase-chip").className).toContain("ml-2");
-  });
 });

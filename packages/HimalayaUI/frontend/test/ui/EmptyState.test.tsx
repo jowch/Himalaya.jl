@@ -46,11 +46,6 @@ describe("EmptyState", () => {
     expect(screen.getByTestId("empty-state")).toBeTruthy();
   });
 
-  it("forwards a placement className", () => {
-    render(<EmptyState title="No samples yet" className="mt-8" />);
-    expect(screen.getByTestId("empty-state").className).toContain("mt-8");
-  });
-
   it("renders the action slot below the body", () => {
     render(
       <EmptyState

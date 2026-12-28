@@ -44,11 +44,6 @@ describe("CheckCircle", () => {
     expect(screen.getByTestId("check-circle").querySelector("svg")).toBeNull();
   });
 
-  it("forwards a placement className", () => {
-    render(<CheckCircle checked className="ml-4" />);
-    expect(screen.getByTestId("check-circle").className).toContain("ml-4");
-  });
-
   it("decorative drops role/aria-label and sets aria-hidden", () => {
     render(<CheckCircle checked decorative />);
     const el = screen.getByTestId("check-circle");

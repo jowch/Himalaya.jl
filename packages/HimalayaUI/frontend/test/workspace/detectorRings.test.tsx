@@ -63,11 +63,11 @@ describe("predicted rings on the enlarged detector image", () => {
     for (const v of [null, { ...view, rings: [] }]) {
       const { unmount } = overlay(v);
       expect(document.querySelectorAll('[data-role="det-ring"]')).toHaveLength(0);
-      expect(screen.getByText("Press and hold the image to hide the rings.")).toHaveClass("invisible");
+      expect(screen.getByText("Press and hold the image to hide the rings.")).not.toBeVisible();
       unmount();
     }
     overlay(view);
-    expect(screen.getByText("Press and hold the image to hide the rings.")).not.toHaveClass("invisible");
+    expect(screen.getByText("Press and hold the image to hide the rings.")).toBeVisible();
   });
 
   it("never draws rings on the image cards, which are too small to judge them", () => {
