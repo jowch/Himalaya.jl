@@ -49,7 +49,7 @@ id=$(gh api "repos/{owner}/{repo}/commits/SHA/check-runs?per_page=100" --jq '.ch
 gh api "repos/{owner}/{repo}/check-runs/$id/annotations" --jq '.[] | select(.title == "Mutation report") | .message'
 ```
 
-Run it locally with `npm run mutation:report`. The first run installs Stryker into `node_modules` without touching `package.json`.
+Run it locally with `npm run mutation:report`. The first run adds Stryker to `node_modules`, and leaves `package.json` and the lockfile alone.
 
 - **It is a list of leads, not findings.** Check each line before raising it. Some changes make no difference to behaviour (`<` against `<=` on a tie), and Playwright may cover a line that Vitest doesn't.
 - **A clean report doesn't mean the tests are good.** It can't see a missing prop, the wrong variable passed or anything in Julia. It skips strings, `?.`, array literals and code that runs once at import, because those were mostly noise or slow. Keep doing your own checks.
