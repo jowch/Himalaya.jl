@@ -181,7 +181,6 @@ jobs:
           cache-dependency-path: packages/HimalayaUI/frontend/package-lock.json
       - run: npm ci
       - name: Report changed lines the unit tests don't pin
-        continue-on-error: true
         env:
           MUTATION_BASE: HEAD^1
         run: npm run mutation:report

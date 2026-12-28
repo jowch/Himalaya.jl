@@ -40,7 +40,7 @@ JSDOM doesn't ship `ResizeObserver`. `test/setup.ts` provides a no-op stub so co
 
 ## Mutation report (trial)
 
-On every PR, CI makes small breakages to the changed `src/` lines (flips a condition, drops a call) and reports the ones no Vitest test notices. The job never blocks a merge: it isn't part of "CI ok" and stays green whatever it finds.
+On every PR, CI makes small breakages to the changed `src/` lines (flips a condition, drops a call) and reports the ones no Vitest test notices. The job never blocks a merge, because it isn't part of "CI ok". It is green whatever it finds, and red only when it couldn't make a report.
 
 Read it on the PR's checks page under "Mutation report (never blocks)", or from the command line:
 
