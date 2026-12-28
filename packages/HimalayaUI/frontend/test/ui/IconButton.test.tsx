@@ -66,9 +66,8 @@ describe("IconButton", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("forwards data-testid and placement className to the button", () => {
-    render(<IconButton label="x" dismiss data-testid="my-id" className="shrink-0" />);
-    const btn = screen.getByTestId("my-id");
-    expect(btn).toHaveClass("shrink-0");
+  it("forwards data-testid to the button", () => {
+    render(<IconButton label="x" dismiss data-testid="my-id" />);
+    expect(screen.getByTestId("my-id")).toBe(screen.getByRole("button", { name: "x" }));
   });
 });

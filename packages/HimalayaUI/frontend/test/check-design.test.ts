@@ -77,8 +77,9 @@ describe("check-design guard — ban rules (spec §4)", () => {
     expect(rulesFor(line)).not.toContain("no-raw-color-literal");
   });
 
-  it("excludes src/ui/** entirely", () => {
-    expect(scanContent("ui/Toast.tsx", '<div className="border-l-4 text-[10px]" />')).toHaveLength(0);
+  it("lets src/ui/** author appearance, but never a side stripe", () => {
+    expect(scanContent("ui/Toast.tsx", '<div className="border border-hair text-[10px]" />')).toEqual([]);
+    expect(scanContent("ui/Toast.tsx", '<div className="border-l-4 text-[10px]" />').map((v) => v.rule)).toEqual(["no-side-stripe"]);
   });
 });
 

@@ -1,10 +1,4 @@
 #!/usr/bin/env node
-// Zero-dependency design-token guard. Globs src/**/*.{ts,tsx}, excludes src/ui/**, src/plot/** and src/detector/**,
-// flags banned appearance utilities / raw color literals. PURE-ABSOLUTE: every matched
-// violation (after the ui/ exclusion + per-rule allowlist) is a hard error (exit 2). There is
-// no baseline — the named scale + component library are now the only sanctioned source of
-// appearance, so any new bracket/raw-color escape is a regression, full stop.
-// Pure functions are exported for unit testing; the CLI runs only when invoked directly.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,8 +81,8 @@ const RULES = [
     },
   },
   {
-    // #4 side-stripe: border-l-4 / border-r-4 / border-{l,r}-[…] / border-{l,r}-2..9
     id: "no-side-stripe",
+    everywhere: true,
     test: (line) => {
       const m = /\bborder-(?:l|r)-(?:4|[2-9]|\[)/.exec(line);
       return m ? line.slice(m.index, m.index + 16) : null;
@@ -207,7 +201,8 @@ function runCli() {
       process.stderr.write(`  ${v.rule}  src/${v.file}:${v.line}  ${JSON.stringify(v.text)}\n`);
     }
     process.stderr.write(
-      "Move the appearance utility into src/ui/**, or use a named " +
+      "A side stripe is banned everywhere: use a full border and a leading icon or word. " +
+        "Move any other appearance utility into src/ui/**, or use a named " +
         "scale/role token. Raw color literals belong only in the color-authoring files. " +
         "A pixel font size needs a whole-pixel line height on the same element (leading-[Npx] or " +
         "lineHeight), because body line heights are fixed px and would otherwise be inherited " +

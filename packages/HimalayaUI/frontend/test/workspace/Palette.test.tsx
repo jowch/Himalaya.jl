@@ -175,10 +175,10 @@ describe("Palette", () => {
     expect(ran).toEqual(["compare B2"]);
   });
 
-  it("styles a type-only danger item as danger once typed", () => {
+  it("marks a type-only danger item as danger once typed", () => {
     open();
     fireEvent.change(field(), { target: { value: "remove" } });
-    expect(screen.getByRole("option", { name: "Remove this experiment" }).firstElementChild).toHaveClass("text-error");
+    expect(screen.getByRole("option", { name: "Remove this experiment" }).querySelector("[data-danger]")).not.toBeNull();
   });
 
   it("turns a Create row into an inline form: Tab moves between fields, arrows change a choice, Enter submits", () => {

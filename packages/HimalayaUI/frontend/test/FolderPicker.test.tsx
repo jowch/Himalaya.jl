@@ -47,7 +47,7 @@ function renderPicker(mode: FolderPickerMode = "beamtime", start = "", onCancel?
 }
 
 const names = (list: HTMLElement): string[] =>
-  within(list).queryAllByRole("option").map((o) => o.querySelector("span.truncate")?.textContent ?? "");
+  within(list).queryAllByRole("option").map((o) => within(o).getByTestId("folder-name").textContent);
 const selected = (list: HTMLElement): string | null =>
   within(list).queryAllByRole("option").find((o) => o.getAttribute("aria-selected") === "true")?.getAttribute("data-path") ?? null;
 

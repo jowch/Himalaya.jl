@@ -126,7 +126,7 @@ export function FolderBrowser({
             )}
           >
             <FolderIcon />
-            <span className={cx("min-w-0 flex-1 truncate", r.strong ? "font-semibold text-ink" : "text-ink")}>{r.name}</span>
+            <span data-testid="folder-name" className={cx("min-w-0 flex-1 truncate", r.strong ? "font-semibold text-ink" : "text-ink")}>{r.name}</span>
             {r.hint !== "" && (
               <span className={cx("shrink-0 text-meta", r.waiting ? "text-ink-faint" : "text-ink-soft")}>{r.hint}</span>
             )}
