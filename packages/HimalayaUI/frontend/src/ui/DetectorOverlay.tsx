@@ -95,7 +95,7 @@ export function DetectorOverlay({ exposures, currentId, caption, onStep, onToggl
             </span>
           )}
           <span><Kbd>Esc</Kbd> close</span>
-          <span className={ringView && ringView.rings.length > 0 ? undefined : "invisible"}>Press and hold the image to hide the rings.</span>
+          <span style={{ visibility: ringView && ringView.rings.length > 0 ? "visible" : "hidden" }}>Press and hold the image to hide the rings.</span>
         </p>
       </div>
     </Overlay>

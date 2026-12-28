@@ -21,7 +21,13 @@ For DOM assertions use `screen.getByText("X").closest("li")` + `toHaveAttribute`
 
 ## `data-testid` / `data-*` over class strings
 
-Never assert on Tailwind class strings — they change when styling evolves. Use stable `data-*` attributes that the component intentionally exposes (`data-active`, `data-orient`, etc.).
+Never read a CSS class in a test. Classes change when styling evolves, and JSDOM applies no CSS, so a class assertion proves nothing about the look. `npm run lint` enforces this over `test/` and `e2e/` with `tests/no-class-reads` (`scripts/eslint-class-reads.mjs`): it bans `.className`, `.classList`, `toHaveClass`, `getAttribute("class")` and class selectors such as `querySelector("span.truncate")`.
+
+- **State or meaning:** assert a role, an `aria-*` attribute, or a `data-*` attribute the component exposes on purpose (`data-active`, `data-tone`, `data-pressed`).
+- **Look that matters** (a product decision, or a size, cursor or colour that carries meaning): check the computed style in Playwright, where the CSS is real. See `e2e/look.spec.ts`.
+- **Look that doesn't matter:** don't test it.
+
+`test/ui/placement.test.tsx` is the one file exempt. It checks that a primitive puts its consumer's `className` on its outer element, using a made-up class; add a row there for a new primitive that takes one.
 
 ## JSDOM `fetch` interceptor pattern
 

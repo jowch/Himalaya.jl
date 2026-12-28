@@ -48,9 +48,4 @@ describe("Kicker", () => {
     render(<Kicker aria-hidden="true" data-testid="heatmap-axis-title">x →</Kicker>);
     expect(screen.getByTestId("heatmap-axis-title")).toHaveAttribute("aria-hidden", "true");
   });
-
-  it("accepts placement-only className (margin) and applies it", () => {
-    render(<Kicker className="mb-2">samples screened</Kicker>);
-    expect(screen.getByText("samples screened")).toHaveClass("mb-2");
-  });
 });

@@ -87,17 +87,6 @@ describe("Toast", () => {
     }
   });
 
-  it("uses a full hairline border, not a left-edge severity stripe", () => {
-    render(<ToastContainer />);
-    act(() => {
-      showToast("hello", "error");
-    });
-    const toast = screen.getByTestId("toast");
-    expect(toast.className).toContain("border-hair");
-    expect(toast.className).not.toContain("border-l-4");
-    expect(toast.className).not.toContain("border-error");
-  });
-
   it("auto-dismisses error toast after 5000ms", () => {
     render(<ToastContainer />);
     act(() => {

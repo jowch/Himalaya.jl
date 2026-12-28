@@ -22,9 +22,4 @@ describe("NoticePill", () => {
     render(<NoticePill tone="draft">Draft</NoticePill>);
     expect(screen.getByTestId("notice-pill").getAttribute("data-tone")).toBe("draft");
   });
-
-  it("forwards a placement className", () => {
-    render(<NoticePill tone="new" className="ml-4">+1</NoticePill>);
-    expect(screen.getByTestId("notice-pill").className).toContain("ml-4");
-  });
 });
