@@ -334,7 +334,7 @@ jobs:
   ci-ok:
     name: CI ok
     if: always()
-    needs: [core, himalayadb, ui-groups, ui-backend, frontend, e2e, demo-truth, upgrade-drill, cold-start]
+    needs: [core, peak-model, himalayadb, ui-groups, ui-backend, peak-classifier, frontend, e2e, demo-truth, upgrade-drill, cold-start]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
