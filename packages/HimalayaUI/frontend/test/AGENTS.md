@@ -49,11 +49,11 @@ id=$(gh api "repos/{owner}/{repo}/commits/SHA/check-runs?per_page=100" --jq '.ch
 gh api "repos/{owner}/{repo}/check-runs/$id/annotations" --jq '.[] | select(.title == "Mutation report") | .message'
 ```
 
-Run it locally with `npm run mutation:report`. The first run adds Stryker to `node_modules`, and leaves `package.json` and the lockfile alone.
+Run it locally with `npm run mutation:report`. The first run adds Stryker to `node_modules`, and leaves `package.json` and the lockfile alone. It reads tracked files, so `git add` new ones first.
 
 - **It is a list of leads, not findings.** Check each line before raising it. Some changes make no difference to behaviour (`<` against `<=` on a tie), and Playwright may cover a line that Vitest doesn't.
-- **A clean report doesn't mean the tests are good.** It can't see a missing prop, the wrong variable passed or anything in Julia. It skips strings, `?.`, array literals and code that runs once at import, because those were mostly noise or slow. Keep doing your own checks.
-- **Reviewers: end the review with one line** so the trial can be judged: `Mutation report: N lines listed, M worth a test`.
+- **A clean report doesn't mean the tests are good.** It can't see a missing prop, the wrong variable passed or anything in Julia, and it only breaks an expression whose every line changed. It skips strings, `?.`, array literals and code that runs once at import, because those were mostly noise or slow, and says how many it skipped. Keep doing your own checks.
+- **Reviewers: end the review with one line** so the trial can be judged: `Mutation report: N rows listed, M worth a test`. A row is one `-` line of the report. A long annotation ends with how many more rows are in the job log (`gh api repos/{owner}/{repo}/actions/jobs/$id/logs`); count those too.
 
 ## Anti-patterns
 

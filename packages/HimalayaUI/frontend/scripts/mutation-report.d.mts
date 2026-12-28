@@ -14,3 +14,22 @@ export function changedRanges(diff: string): string[];
 export function lineRanges(lines: number[]): string;
 export function formatReport(result: MutationResult): string;
 export function annotation(level: "notice" | "warning", text: string): string;
+export function fitAnnotation(text: string): string;
+export function describeChange(original: string, replacement: string): string;
+
+export interface StrykerRun {
+  status: number | null;
+  error?: { code: string };
+}
+
+export interface Outcome {
+  level: "notice" | "warning";
+  text: string;
+  exitCode: number;
+}
+
+export function outcomeOf(run: StrykerRun, result: MutationResult | undefined): Outcome;
+export function report(
+  diff: string,
+  runStryker: (ranges: string[]) => { run: StrykerRun; result: MutationResult | undefined },
+): Outcome;

@@ -9,6 +9,8 @@ const STRYKER = join(FRONTEND, "node_modules", "@stryker-mutator", "core", "bin"
 const RESULT = join(FRONTEND, "reports", "mutation.json");
 const BUDGET_MINUTES = 15;
 const EXCERPT_MAX = 100;
+const LEAD_IN = 30;
+const RUNNER_MESSAGE_LIMIT = 4096;
 
 export function isMutable(file) {
   return /^src\/.*\.tsx?$/.test(file) && !/\.stories\.tsx?$|\.d\.ts$/.test(file);
@@ -40,9 +42,22 @@ export function lineRanges(lines) {
   return runs.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(", ");
 }
 
-function excerpt(text) {
-  const flat = text.replace(/\s+/g, " ").replaceAll("`", "'").trim();
-  return flat.length > EXCERPT_MAX ? `${flat.slice(0, EXCERPT_MAX)}…` : flat;
+function flatten(text) {
+  return text.replace(/\s+/g, " ").replaceAll("`", "'").trim();
+}
+
+function excerpt(text, from = 0) {
+  const end = from + EXCERPT_MAX;
+  return `${from > 0 ? "…" : ""}${text.slice(from, end)}${text.length > end ? "…" : ""}`;
+}
+
+export function describeChange(original, replacement) {
+  const before = flatten(original);
+  const after = flatten(replacement);
+  let same = 0;
+  while (same < before.length && before[same] === after[same]) same++;
+  const from = same > EXCERPT_MAX / 2 ? same - LEAD_IN : 0;
+  return `\`${excerpt(before, from)}\` → \`${excerpt(after, from)}\``;
 }
 
 function originalText(source, { start, end }) {
@@ -57,8 +72,12 @@ function survivorRows(file, source, mutants) {
   return [...byLine].sort(([a], [b]) => a - b).map(([line, group]) => {
     const [first] = group;
     const more = group.length > 1 ? ` (and ${group.length - 1} more on this line)` : "";
-    return `- ${file}:${line} \`${excerpt(originalText(source, first.location))}\` → \`${excerpt(first.replacement ?? "")}\`${more}`;
+    return `- ${file}:${line} ${describeChange(originalText(source, first.location), first.replacement ?? "")}${more}`;
   });
+}
+
+function linesOf({ location: { start, end } }) {
+  return Array.from({ length: end.line - start.line + 1 }, (_, i) => start.line + i);
 }
 
 export function formatReport(result) {
@@ -66,6 +85,7 @@ export function formatReport(result) {
   const survived = [];
   let tested = 0;
   let caught = 0;
+  let skipped = 0;
   for (const [file, { source, mutants }] of Object.entries(result.files)) {
     const withStatus = (...statuses) => mutants.filter((m) => statuses.includes(m.status));
     const missed = withStatus("NoCoverage");
@@ -73,25 +93,60 @@ export function formatReport(result) {
     const dead = withStatus("Killed", "Timeout");
     tested += missed.length + alive.length + dead.length;
     caught += dead.length;
-    if (missed.length > 0) unrun.push(`- ${file}: ${lineRanges(missed.map((m) => m.location.start.line))}`);
+    skipped += withStatus("Ignored").length;
+    if (missed.length > 0) unrun.push(`- ${file}: ${lineRanges(missed.flatMap(linesOf))}`);
     survived.push(...survivorRows(file, source, alive));
   }
-  if (tested === 0) return "The changed frontend lines hold nothing to mutate.";
+  const skippedNote = `Skipped ${skipped} possible breakages: code that runs at import, strings, \`?.\` and array literals.`;
+  if (tested === 0) return skipped > 0 ? `Nothing was tested. ${skippedNote}` : "The changed frontend lines hold nothing to mutate.";
   const out = [`Vitest caught ${caught} of ${tested} small breakages made to the changed frontend lines.`];
+  if (skipped > 0) out.push(skippedNote);
   if (unrun.length > 0) out.push("", "No Vitest test runs these lines (Playwright may):", ...unrun);
   if (survived.length > 0) out.push("", "Tests run these lines but still pass when they are changed:", ...survived);
   return out.join("\n");
 }
 
+export function fitAnnotation(text) {
+  if (text.length <= RUNNER_MESSAGE_LIMIT) return text;
+  const lines = text.split("\n");
+  const rowsIn = (some) => some.filter((l) => l.startsWith("- ")).length;
+  const cutAt = (n) => {
+    const kept = lines.slice(0, n);
+    return [...kept, "", `… and ${rowsIn(lines) - rowsIn(kept)} more rows in the job log.`].join("\n");
+  };
+  let n = lines.length - 1;
+  while (n > 0 && cutAt(n).length > RUNNER_MESSAGE_LIMIT) n--;
+  return cutAt(n);
+}
+
 export function annotation(level, text) {
-  const escaped = text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+  const escaped = fitAnnotation(text).replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
   return `::${level} title=Mutation report::${escaped}`;
 }
 
-function publish(level, text) {
+function failure(why) {
+  return { level: "warning", text: `No mutation report: ${why}. This says nothing about the tests.`, exitCode: 1 };
+}
+
+export function outcomeOf(run, result) {
+  if (run.error?.code === "ETIMEDOUT") return failure(`it took longer than ${BUDGET_MINUTES} minutes`);
+  if (run.status !== 0) return failure("Stryker failed, see the log");
+  if (!result) return failure("Stryker wrote no result");
+  return { level: "notice", text: formatReport(result), exitCode: 0 };
+}
+
+export function report(diff, runStryker) {
+  const ranges = changedRanges(diff);
+  if (ranges.length === 0) return { level: "notice", text: "This change touches no frontend source lines to mutate.", exitCode: 0 };
+  const { run, result } = runStryker(ranges);
+  return outcomeOf(run, result);
+}
+
+function publish({ level, text, exitCode }) {
   console.log(`\n${text}`);
   if (process.env.GITHUB_ACTIONS) console.log(annotation(level, text));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Mutation report\n\n${text}\n`);
+  process.exitCode = exitCode;
 }
 
 function git(...args) {
@@ -103,14 +158,7 @@ function diffFromBase() {
   return git("diff", "-U0", "--relative", "--no-ext-diff", "--no-color", base, "--", "src");
 }
 
-function publishFailure(why) {
-  publish("warning", `No mutation report: ${why}. This says nothing about the tests.`);
-  process.exitCode = 1;
-}
-
-function main() {
-  const ranges = changedRanges(diffFromBase());
-  if (ranges.length === 0) return publish("notice", "This change touches no frontend source lines to mutate.");
+function runStryker(ranges) {
   const inFrontend = { cwd: FRONTEND, stdio: "inherit" };
   if (!existsSync(STRYKER)) execFileSync("npm", ["run", "mutation:setup"], inFrontend);
   rmSync(RESULT, { force: true });
@@ -118,18 +166,15 @@ function main() {
     ...inFrontend,
     timeout: BUDGET_MINUTES * 60_000,
   });
-  if (run.status === 0) {
-    const result = existsSync(RESULT) ? JSON.parse(readFileSync(RESULT, "utf8")) : { files: {} };
-    return publish("notice", formatReport(result));
-  }
-  const why = run.error?.code === "ETIMEDOUT" ? `it took longer than ${BUDGET_MINUTES} minutes` : "Stryker failed, see the log";
-  publishFailure(why);
+  return { run, result: existsSync(RESULT) ? JSON.parse(readFileSync(RESULT, "utf8")) : undefined };
 }
 
-if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
+function main() {
   try {
-    main();
+    publish(report(diffFromBase(), runStryker));
   } catch (error) {
-    publishFailure(excerpt(String(error)));
+    publish(failure(excerpt(flatten(String(error)))));
   }
 }
+
+if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) main();
