@@ -38,6 +38,23 @@ Don't construct a `Request` to introspect the call. See `test/queue/authHeaders.
 
 JSDOM doesn't ship `ResizeObserver`. `test/setup.ts` provides a no-op stub so components that measure themselves (`LabelRow`, `PlotFrame`) can render. Don't strip the stub even if a passing test seems not to need it — the production component code path still references the global.
 
+## Mutation report (trial)
+
+On every PR, CI makes small breakages to the changed `src/` lines (flips a condition, drops a call) and reports the ones no Vitest test notices. The job never blocks a merge: it isn't part of "CI ok" and stays green whatever it finds.
+
+Read it on the PR's checks page under "Mutation report (never blocks)", or from the command line:
+
+```bash
+id=$(gh api "repos/{owner}/{repo}/commits/SHA/check-runs?per_page=100" --jq '.check_runs[] | select(.name | startswith("Mutation report")) | .id')
+gh api "repos/{owner}/{repo}/check-runs/$id/annotations" --jq '.[] | select(.title == "Mutation report") | .message'
+```
+
+Run it locally with `npm run mutation:report`. The first run installs Stryker into `node_modules` without touching `package.json`.
+
+- **It is a list of leads, not findings.** Check each line before raising it. Some changes make no difference to behaviour (`<` against `<=` on a tie), and Playwright may cover a line that Vitest doesn't.
+- **A clean report doesn't mean the tests are good.** It can't see a missing prop, the wrong variable passed or anything in Julia. It skips strings, `?.`, array literals and code that runs once at import, because those were mostly noise or slow. Keep doing your own checks.
+- **Reviewers: end the review with one line** so the trial can be judged: `Mutation report: N lines listed, M worth a test`.
+
 ## Anti-patterns
 
 - Don't import production singletons (`useAppState`, query client) without resetting them — leakage between tests causes order-dependent failures.

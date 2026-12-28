@@ -104,6 +104,7 @@ When reviewing a PR (as reviewer, not author):
    cd .claude/worktrees/pr-<N>
    julia --project=packages/HimalayaUI -e 'using Pkg; Pkg.test("HimalayaUI")'
    ```
+   If the PR changes frontend source, read its mutation report too: see "Mutation report" in `packages/HimalayaUI/frontend/test/AGENTS.md`.
 4. **Review and post comment** — `gh pr comment <N> --body "..."`. Use severity levels (🔴 blocker, 🟡 medium, 🟢 minor).
 5. **If author rebuts**, verify fixes point-by-point.
 6. **Clean up after merge**:

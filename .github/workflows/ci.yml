@@ -162,6 +162,30 @@ jobs:
       - run: npm test
       - run: npm run test:verify
 
+  mutation-report:
+    name: Mutation report (never blocks)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/HimalayaUI/frontend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/HimalayaUI/frontend/package-lock.json
+      - run: npm ci
+      - name: Report changed lines the unit tests don't pin
+        continue-on-error: true
+        env:
+          MUTATION_BASE: HEAD^1
+        run: npm run mutation:report
+
   e2e:
     name: Frontend E2E (mocked)
     runs-on: ubuntu-24.04

@@ -92,3 +92,6 @@ tools/peak-classifier/features/
 tools/peak-classifier/evaluations/
 *.pcmodel
 *.setup-bak
+
+# Stryker copies the frontend here for npm run mutation:report
+packages/HimalayaUI/sandbox-*/
